@@ -5,7 +5,7 @@ const distDir = "dist";
 const files = [
   "index.html",
   "styles.css",
-  "app.js",
+  "client.js",
   "sw.js",
   "manifest.webmanifest",
   "resumefit-preview.png",

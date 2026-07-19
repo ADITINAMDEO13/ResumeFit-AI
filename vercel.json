@@ -3,6 +3,11 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "app.js": {
+      "includeFiles": "dist/**"
+    }
+  },
   "headers": [
     {
       "source": "/",

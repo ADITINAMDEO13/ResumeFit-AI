@@ -26,7 +26,7 @@ A local-first resume optimizer that compares a resume against a job description,
 - Static HTML, CSS, and JavaScript frontend.
 - Small `/api/ollama` backend proxy for Ollama Cloud.
 - No database.
-- No build step.
+- Tiny build step copies browser assets into `dist/`.
 - PDF/TXT parsing happens in the browser.
 - Saves data only in the user's browser with `localStorage`.
 - Can be hosted on Vercel with `OLLAMA_API_KEY` configured as an environment variable.
@@ -40,8 +40,8 @@ This project is ready for Vercel as a static frontend plus one serverless API fu
 1. Push this folder to GitHub.
 2. Import the repository in Vercel.
 3. Framework Preset: `Other`.
-4. Build Command: `npm run build` or leave blank.
-5. Output Directory: leave blank / project root.
+4. Build Command: `npm run build`.
+5. Output Directory: `dist`.
 6. Add Environment Variable:
 
 ```text
@@ -66,7 +66,7 @@ After deploy, open your Vercel URL and keep the AI endpoint as:
 /api/ollama
 ```
 
-Do not put the Ollama key in `app.js`, `index.html`, or any frontend file.
+Do not put the Ollama key in `client.js`, `index.html`, or any frontend file.
 
 ## Run locally
 
