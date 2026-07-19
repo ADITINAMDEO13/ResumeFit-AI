@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node server.mjs",
-    "build": "node -e \"console.log('ResumeFit AI is static; no build step needed.')\""
+    "build": "node build.mjs"
   },
   "engines": {
     "node": ">=18"
