@@ -1,0 +1,9 @@
+.DS_Store
+.qodo
+node_modules
+.env
+.env.*
+!.env.example
+tmp
+*.mov
+*.log

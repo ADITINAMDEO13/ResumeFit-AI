@@ -1,0 +1,10 @@
+.DS_Store
+.qodo/
+node_modules/
+.vercel/
+.env
+.env.*
+!.env.example
+tmp/
+*.log
+*.mov

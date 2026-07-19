@@ -1,0 +1,23 @@
+{
+  "name": "ResumeFit AI",
+  "short_name": "ResumeFit",
+  "description": "Truth-preserving resume optimizer with ATS-style matching and PDF export.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#27745d",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23213c36'/%3E%3Ctext x='96' y='113' text-anchor='middle' font-family='Arial' font-size='54' font-weight='800' fill='%23f6f0df'%3ERF%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='84' fill='%23213c36'/%3E%3Ctext x='256' y='301' text-anchor='middle' font-family='Arial' font-size='146' font-weight='800' fill='%23f6f0df'%3ERF%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

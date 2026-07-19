@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Truth-preserving resume optimizer with ATS-style matching, JD analysis, keyword suggestions, and PDF export."
+    />
+    <meta name="theme-color" content="#f7f3ea" />
+    <title>ResumeFit AI</title>
+    <link rel="manifest" href="./manifest.webmanifest?v=24" />
+    <link rel="stylesheet" href="./styles.css?v=24" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
+    <script src="./app.js?v=24" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RF</div>
+        <div>
+          <h1>ResumeFit AI</h1>
+          <p>Optimize truthfully for a specific job description.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button ghost" id="loadSampleBtn" type="button" title="Load sample data">
+          <i data-lucide="sparkles"></i>
+          <span>Sample</span>
+        </button>
+        <button class="icon-button ghost" id="saveBtn" type="button" title="Save current work locally">
+          <i data-lucide="save"></i>
+          <span>Save</span>
+        </button>
+        <button class="icon-button danger" id="clearBtn" type="button" title="Clear local data">
+          <i data-lucide="trash-2"></i>
+          <span>Clear</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="input-panel" aria-label="Resume optimizer inputs">
+        <div class="section-heading">
+          <div>
+            <h2>Inputs</h2>
+            <p>Paste real information only. The agent will improve wording without inventing experience.</p>
+          </div>
+          <span class="pill local-pill">Local-first</span>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Target role</span>
+            <input id="targetRole" type="text" placeholder="Frontend Developer, Data Analyst, Product Intern..." />
+          </label>
+          <label class="field">
+            <span>Experience level</span>
+            <select id="experienceLevel">
+              <option value="student">Student / fresher</option>
+              <option value="junior">0-3 years</option>
+              <option value="mid">4-8 years</option>
+              <option value="senior">Senior / leadership</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tone</span>
+            <select id="tone">
+              <option value="concise">Concise</option>
+              <option value="professional">Professional</option>
+              <option value="confident">Confident</option>
+              <option value="technical">Technical</option>
+              <option value="fresher-friendly">Fresher-friendly</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Page target</span>
+            <select id="pageTarget">
+              <option value="one">One page</option>
+              <option value="auto">Auto</option>
+              <option value="two">Two pages max</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field tall-field">
+          <span>Resume text</span>
+          <div class="file-row">
+            <label class="file-button" for="resumeFile">
+              <i data-lucide="file-up"></i>
+              <span>Upload PDF/TXT</span>
+            </label>
+            <input id="resumeFile" class="file-input" type="file" accept=".pdf,.txt,text/plain,application/pdf" />
+            <span class="file-status" id="resumeFileStatus">Paste text or upload a text-based PDF.</span>
+          </div>
+          <textarea
+            id="resumeText"
+            placeholder="Paste your current resume text here, or upload a text-based PDF/TXT file above."
+          ></textarea>
+        </label>
+
+        <label class="field tall-field">
+          <span>Job description</span>
+          <div class="file-row">
+            <label class="file-button" for="jobFile">
+              <i data-lucide="file-up"></i>
+              <span>Upload PDF/TXT</span>
+            </label>
+            <input id="jobFile" class="file-input" type="file" accept=".pdf,.txt,text/plain,application/pdf" />
+            <span class="file-status" id="jobFileStatus">Paste JD text or upload a text-based PDF.</span>
+          </div>
+          <textarea
+            id="jobText"
+            placeholder="Paste the job description here. Include responsibilities, skills, qualifications, and role expectations."
+          ></textarea>
+        </label>
+
+        <label class="field medium-field">
+          <span>User notes / confirmed facts</span>
+          <textarea
+            id="userNotes"
+            placeholder="Add anything true but missing from your resume: real tools used, projects, achievements, certifications, limits, or what you do not want changed."
+          ></textarea>
+        </label>
+
+        <details class="ai-settings">
+          <summary>
+            <span>Optional Ollama Cloud rewrite</span>
+            <span class="muted">Uses hosted proxy</span>
+          </summary>
+          <div class="ai-grid">
+            <label class="field">
+              <span>Proxy endpoint</span>
+              <input id="ollamaEndpoint" type="text" value="/api/ollama" />
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <input id="ollamaModel" type="text" value="gpt-oss:20b" />
+            </label>
+          </div>
+          <p class="note">
+            The API key stays on the backend as <code>OLLAMA_API_KEY</code>. Do not put your Ollama Cloud key in frontend code.
+          </p>
+        </details>
+
+        <div class="primary-actions">
+          <button class="primary-button" id="analyzeBtn" type="button">
+            <i data-lucide="scan-search"></i>
+            <span>Analyze Resume</span>
+          </button>
+          <button class="secondary-button" id="optimizeBtn" type="button">
+            <i data-lucide="wand-sparkles"></i>
+            <span>Optimize Draft</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="output-panel" aria-label="Resume optimizer results">
+        <nav class="tabs" aria-label="Result views">
+          <button class="tab active" type="button" data-tab="score">Score</button>
+          <button class="tab" type="button" data-tab="keywords">Keywords</button>
+          <button class="tab" type="button" data-tab="rewrite">Review</button>
+          <button class="tab" type="button" data-tab="resume">Resume</button>
+        </nav>
+
+        <div class="tab-panel active" id="scorePanel">
+          <div class="score-layout">
+            <div class="score-card">
+              <div class="score-ring" id="scoreRing" style="--score: 0">
+                <span id="atsScore">0</span>
+              </div>
+              <div>
+                <h2>ATS Match</h2>
+                <p id="scoreSummary">Add a resume and job description, then run analysis.</p>
+              </div>
+            </div>
+            <div class="mini-scores">
+              <div>
+                <span>Keyword fit</span>
+                <strong id="keywordScore">0%</strong>
+              </div>
+              <div>
+                <span>Content strength</span>
+                <strong id="contentScore">0%</strong>
+              </div>
+              <div>
+                <span>Formatting</span>
+                <strong id="formatScore">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="insight-grid">
+            <article class="insight-block">
+              <h3>JD Breakdown</h3>
+              <ul id="jdBreakdown" class="plain-list empty-state">
+                <li>Run analysis to see must-have skills and responsibilities.</li>
+              </ul>
+            </article>
+            <article class="insight-block">
+              <h3>Honest Fit</h3>
+              <ul id="honestFit" class="plain-list empty-state">
+                <li>The app will show strengths, gaps, and what needs confirmation.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="keywordsPanel">
+          <div class="section-heading compact">
+            <div>
+              <h2>Keyword Map</h2>
+              <p>Only add missing terms if they are true for the user.</p>
+            </div>
+          </div>
+          <div class="keyword-columns">
+            <article class="keyword-box">
+              <h3>Matched</h3>
+              <div id="matchedKeywords" class="chip-list"></div>
+            </article>
+            <article class="keyword-box">
+              <h3>Missing From Resume</h3>
+              <div id="missingKeywords" class="chip-list"></div>
+            </article>
+            <article class="keyword-box">
+              <h3>Needs Confirmation</h3>
+              <div id="confirmKeywords" class="chip-list"></div>
+            </article>
+          </div>
+          <article class="insight-block full">
+            <h3>Requirement Signals</h3>
+            <ul id="requirementSignals" class="plain-list empty-state">
+              <li>Run analysis to extract repeated requirements and role expectations.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="tab-panel" id="rewritePanel">
+          <div class="section-heading compact">
+            <div>
+              <h2>Truth-Checked Suggestions</h2>
+              <p>Each suggestion explains whether it is safe, needs confirmation, or should not be added.</p>
+            </div>
+          </div>
+          <div id="changeReview" class="change-review empty-state">
+            <p>Optimize a resume to review proposed changes before exporting.</p>
+          </div>
+          <div id="suggestionList" class="suggestion-list empty-state">
+            <p>Run analysis to get rewrite suggestions.</p>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="resumePanel">
+          <div class="resume-toolbar">
+            <div>
+              <h2>Editable Resume</h2>
+              <p>Review every line before exporting. The PDF uses ATS-friendly formatting.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button class="icon-button ghost" id="copyResumeBtn" type="button" title="Copy optimized resume">
+                <i data-lucide="copy"></i>
+                <span>Copy</span>
+              </button>
+              <button class="icon-button primary-small" id="printBtn" type="button" title="Download resume PDF only">
+                <i data-lucide="download"></i>
+                <span>PDF</span>
+              </button>
+            </div>
+          </div>
+          <div class="resume-frame">
+            <article id="resumePreview" class="resume-preview" contenteditable="true" spellcheck="true">
+              <h1>Your Name</h1>
+              <p class="contact-line">email@example.com | +91 00000 00000 | LinkedIn | Portfolio</p>
+              <h2>Professional Summary</h2>
+              <p>Run analysis and optimize draft to generate a tailored resume preview.</p>
+              <h2>Skills</h2>
+              <p>Relevant skills will appear here.</p>
+              <h2>Experience / Projects</h2>
+              <ul>
+                <li>Improved bullet points will appear here.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="toast" id="toast" role="status" aria-live="polite"></aside>
+  </body>
+</html>
